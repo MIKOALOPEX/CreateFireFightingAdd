@@ -341,6 +341,7 @@ public class CreateFireFightingAdd {
 	public static final DeferredBlock<MultipurposeBacktankBlock> MULTIPURPOSE_BACKTANK = BLOCKS.register("multipurpose_backtank",
 		() -> new MultipurposeBacktankBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
 			.strength(5.0f)
+			.requiresCorrectToolForDrops()
 			.sound(SoundType.NETHERITE_BLOCK)
 			.noOcclusion()));
 
@@ -743,11 +744,6 @@ public class CreateFireFightingAdd {
 			&& nozzle.tryIgniteWithItem(event.getEntity(), event.getHand())) {
 			event.setCanceled(true);
 		}
-	}
-
-	@SubscribeEvent
-	public void onBreakSpeed(PlayerEvent.BreakSpeed event) {
-		PneumaticHammerItem.handleBreakSpeed(event);
 	}
 
 	@SubscribeEvent

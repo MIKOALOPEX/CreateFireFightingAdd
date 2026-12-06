@@ -27,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -137,14 +138,10 @@ public class PneumaticHammerItem extends Item {
 		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 	}
 
-	public static void handleBreakSpeed(PlayerEvent.BreakSpeed event) {
-		ItemStack stack = event.getEntity().getMainHandItem();
-		if (!(stack.getItem() instanceof PneumaticHammerItem))
-			return;
-
-		float speed = getToolSpeed(event.getState());
-		if (speed > 0)
-			event.setNewSpeed(speed * event.getOriginalSpeed());
+	@Override
+	public float getDestroySpeed(ItemStack stack, BlockState state) {
+		float speed = getToolSpeed(state);
+		return speed > 0 ? speed : super.getDestroySpeed(stack, state);
 	}
 
 	public static void handleHarvestCheck(PlayerEvent.HarvestCheck event) {
@@ -218,12 +215,15 @@ public class PneumaticHammerItem extends Item {
 
 		setCharged(stack, false);
 		LivingEntity primaryTarget = event.getEntity();
-		Level level = primaryTarget.level();
+		if (!(primaryTarget.level() instanceof ServerLevel level))
+			return;
+		DamageSource areaSource = level.damageSources().playerAttack(player);
 		AABB area = primaryTarget.getBoundingBox().inflate(1.5);
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area)) {
 			if (target == player || target == primaryTarget || !target.isAlive())
 				continue;
-			target.hurt(level.damageSources().playerAttack(player), IRON_SWORD_SWEEP_DAMAGE);
+			float damage = EnchantmentHelper.modifyDamage(level, stack, target, areaSource, IRON_SWORD_SWEEP_DAMAGE);
+			target.hurt(areaSource, damage);
 		}
 		level.playSound(null, primaryTarget.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.65f, 1.25f);
 		playHammerUseSound(level, primaryTarget.blockPosition(), SoundSource.PLAYERS);

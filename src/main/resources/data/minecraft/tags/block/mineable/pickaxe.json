@@ -6,6 +6,19 @@
     "createfirefightingadd:pipeline_turbine",
     "createfirefightingadd:fluid_flow_meter",
     "createfirefightingadd:flow_meter",
-    "createfirefightingadd:fire_extinguisher"
+    "createfirefightingadd:fire_extinguisher",
+    "createfirefightingadd:high_pressure_pump",
+    "createfirefightingadd:cone_nozzle",
+    "createfirefightingadd:flat_nozzle",
+    "createfirefightingadd:bucket_controller",
+    "createfirefightingadd:water_intake",
+    "createfirefightingadd:extension_ladder",
+    "createfirefightingadd:fire_hose",
+    "createfirefightingadd:copycat_fire_hose",
+    "createfirefightingadd:hose_bracket",
+    "createfirefightingadd:fire_pole",
+    "createfirefightingadd:fire_hydrant_cabinet",
+    "createfirefightingadd:traffic_cone",
+    "createfirefightingadd:multipurpose_backtank"
   ]
 }

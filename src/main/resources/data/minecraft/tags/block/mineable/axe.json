@@ -1,4 +1,17 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "createfirefightingadd:high_pressure_pump",
+    "createfirefightingadd:cone_nozzle",
+    "createfirefightingadd:flat_nozzle",
+    "createfirefightingadd:bucket_controller",
+    "createfirefightingadd:water_intake",
+    "createfirefightingadd:extension_ladder",
+    "createfirefightingadd:fire_hose",
+    "createfirefightingadd:copycat_fire_hose",
+    "createfirefightingadd:hose_bracket",
+    "createfirefightingadd:fire_pole",
+    "createfirefightingadd:fire_hydrant_cabinet",
+    "createfirefightingadd:traffic_cone"
+  ]
 }

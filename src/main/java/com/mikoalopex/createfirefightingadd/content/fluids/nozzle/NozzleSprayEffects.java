@@ -167,7 +167,7 @@ final class NozzleSprayEffects {
 	static boolean isExtinguishable(BlockState state) {
 		return state.getBlock() instanceof BaseFireBlock
 			|| (state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT))
-			|| BurntCompat.mightHandle(state);
+			|| BurntCompat.canDouse(state);
 	}
 
 	static boolean extinguishBlock(Level level, BlockPos pos, BlockState state,

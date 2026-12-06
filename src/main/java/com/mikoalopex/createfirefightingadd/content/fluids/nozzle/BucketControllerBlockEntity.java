@@ -192,7 +192,7 @@ public class BucketControllerBlockEntity extends AbstractSprayDeviceBlockEntity 
 
 					BlockState state = level.getBlockState(pos);
 
-					if (isBlockingSpray(pos, state) && !BurntCompat.mightHandle(state)) {
+					if (isBlockingSpray(pos, state) && !BurntCompat.canDouse(state)) {
 						blockedPositions.add(pos);
 						break;
 					}
