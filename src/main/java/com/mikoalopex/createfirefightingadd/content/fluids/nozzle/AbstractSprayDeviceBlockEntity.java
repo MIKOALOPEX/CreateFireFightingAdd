@@ -1780,7 +1780,7 @@ public abstract class AbstractSprayDeviceBlockEntity extends SmartBlockEntity
 			if (cs.position.y > maxY) maxY = cs.position.y;
 			if (cs.position.z > maxZ) maxZ = cs.position.z;
 		}
-		double margin = 4;
+		double margin = FanSprayShape.scanMargin(getStreamCrossSection());
 		return new AABB(minX - margin, minY - margin, minZ - margin,
 			maxX + margin, maxY + margin, maxZ + margin);
 	}
@@ -2479,6 +2479,10 @@ public abstract class AbstractSprayDeviceBlockEntity extends SmartBlockEntity
 		if (r < 0.90f)
 			return DRAGON_PALE;
 		return DRAGON_WHITE;
+	}
+
+	protected boolean hasSprayStream() {
+		return sprayStartedAt >= 0;
 	}
 
 	public boolean isSpraying() {

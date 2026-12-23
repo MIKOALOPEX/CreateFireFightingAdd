@@ -2,6 +2,7 @@ package com.mikoalopex.createfirefightingadd.content.equipment.handheld;
 
 import com.mikoalopex.createfirefightingadd.CreateFireFightingAdd;
 import com.mikoalopex.createfirefightingadd.PartialModels;
+import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.VariableNozzleRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -40,6 +41,9 @@ public class HandheldNozzleControllerEntityRenderer extends EntityRenderer<Handh
 			renderPartial(PartialModels.HANDHELD_NOZZLE_CONE, poseStack, buffer, packedLight);
 		else if (type == HandheldNozzleType.FLAT)
 			renderPartial(PartialModels.HANDHELD_NOZZLE_FLAT, poseStack, buffer, packedLight);
+		else if (type == HandheldNozzleType.VARIABLE)
+			VariableNozzleRenderer.renderHeld(HandheldNozzleControllerItem.readBinding(entity.getControllerStack()).orElse(null),
+				partialTick, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
 		poseStack.popPose();
 		super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
 	}

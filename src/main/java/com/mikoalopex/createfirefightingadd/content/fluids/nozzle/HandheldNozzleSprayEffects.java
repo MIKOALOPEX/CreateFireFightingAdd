@@ -21,6 +21,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -82,8 +83,8 @@ public final class HandheldNozzleSprayEffects {
 		Vec3 direction = player.getLookAngle().normalize();
 		Vec3 origin = player.getEyePosition().add(direction.scale(0.75)).add(0.0, -0.18, 0.0);
 		NozzleSpraySounds.tick(level, NozzleSpraySounds.handheldKey(player.getUUID()), origin, SoundSource.PLAYERS);
-		SprayShape shape = shapeFor(nozzleType);
-		int range = rangeFor(nozzleType);
+		SprayShape shape = shapeFor(cabinet, player);
+		int range = shape.getRange();
 		long tick = level.getGameTime();
 		boolean ignited = behavior == AbstractSprayDeviceBlockEntity.FluidBehavior.LAVA
 			|| behavior == AbstractSprayDeviceBlockEntity.FluidBehavior.FLAMMABLE
@@ -107,17 +108,12 @@ public final class HandheldNozzleSprayEffects {
 				player.position(), SoundSource.PLAYERS);
 	}
 
-	private static SprayShape shapeFor(HandheldNozzleType type) {
-		return switch (type) {
+	static SprayShape shapeFor(FireHydrantCabinetBlockEntity cabinet, Player player) {
+		return switch (cabinet.getNozzleType()) {
+			case VARIABLE -> VariableNozzleBlockEntity.shape(cabinet.variableControls().settings,
+				Vec3.directionFromRotation(0, player.getYRot() + 90));
 			case FLAT -> new FanSprayShape(Config.flatNozzleMaxDistance, 60.0, 4.0);
 			default -> new ConeSprayShape(Config.coneNozzleMaxDistance, 10.0);
-		};
-	}
-
-	private static int rangeFor(HandheldNozzleType type) {
-		return switch (type) {
-			case FLAT -> Config.flatNozzleMaxDistance;
-			default -> Config.coneNozzleMaxDistance;
 		};
 	}
 
@@ -150,7 +146,7 @@ public final class HandheldNozzleSprayEffects {
 	private static void applyEntityEffects(ServerLevel level, Vec3 origin, Vec3 direction, SprayShape shape,
 			int range, AbstractSprayDeviceBlockEntity.FluidBehavior behavior, FluidStack fluid, boolean ignited,
 			@org.jetbrains.annotations.Nullable NozzleSprayRule customRule) {
-		AABB area = new AABB(origin, origin.add(direction.scale(range))).inflate(range * 0.35 + 1.5);
+		AABB area = new AABB(origin, origin.add(direction.scale(range))).inflate(Math.max(range * 0.35 + 1.5, FanSprayShape.scanMargin(shape)));
 		List<AbstractSprayDeviceBlockEntity.CenterlineSample> centerline = centerline(origin, direction, range);
 		var fanProcessingType = customRule == null
 			? NozzleSprayEffects.fanProcessingType(behavior, ignited)

@@ -327,5 +327,18 @@
   "createfirefightingadd.hose_wrench.mode.size": "粗细",
   "createfirefightingadd.hose_wrench.mode.reposition": "重新放置",
   "createfirefightingadd.hose_wrench.reposition.cancel": "按住 Shift + %s 以取消",
-  "createfirefightingadd.hose_wrench.hint": "按住 ALT 滚动滚轮切换"
+  "createfirefightingadd.hose_wrench.hint": "按住 ALT 滚动滚轮切换",
+  "block.createfirefightingadd.variable_nozzle": "可变消防喷头",
+  "key.categories.createfirefightingadd": "机械动力：消防附加",
+  "key.createfirefightingadd.variable_nozzle": "配置手持可变喷头",
+  "createfirefightingadd.variable_nozzle.v": "垂直角度 (V)",
+  "createfirefightingadd.variable_nozzle.h": "水平角度 (H)",
+  "createfirefightingadd.variable_nozzle.extension": "伸出量",
+  "createfirefightingadd.variable_nozzle.increase": "增大%s",
+  "createfirefightingadd.variable_nozzle.decrease": "减小%s",
+  "createfirefightingadd.variable_nozzle.value": "%s数值",
+  "createfirefightingadd.variable_nozzle.step": "步长",
+  "createfirefightingadd.variable_nozzle.step_field": "%s步长",
+  "createfirefightingadd.variable_nozzle.hint": "用物品栏中的物品设置频道。",
+  "createfirefightingadd.variable_nozzle.clear": "空手点击槽位清除。"
 }

@@ -1,6 +1,7 @@
 package com.mikoalopex.createfirefightingadd.content.equipment.handheld;
 
 import com.mikoalopex.createfirefightingadd.PartialModels;
+import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.VariableNozzleRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
@@ -30,7 +31,8 @@ public class HandheldNozzleControllerItemRenderer extends CustomRenderedItemMode
 	@Override
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer,
 			ItemDisplayContext transformType, PoseStack poseStack, MultiBufferSource buffer, int light, int overlay) {
-		HandheldNozzleType type = HandheldNozzleControllerItem.readBinding(stack)
+		var binding = HandheldNozzleControllerItem.readBinding(stack);
+		HandheldNozzleType type = binding
 			.map(HandheldNozzleControllerItem.Binding::nozzleType)
 			.orElse(HandheldNozzleType.NONE);
 
@@ -53,6 +55,12 @@ public class HandheldNozzleControllerItemRenderer extends CustomRenderedItemMode
 			renderer.renderSolid(PartialModels.HANDHELD_NOZZLE_CONE.get(), light);
 		else if (type == HandheldNozzleType.FLAT)
 			renderer.renderSolid(PartialModels.HANDHELD_NOZZLE_FLAT.get(), light);
+		else if (type == HandheldNozzleType.VARIABLE) {
+			poseStack.pushPose();
+			poseStack.translate(-.5, -.5, -.5);
+			VariableNozzleRenderer.renderHeld(binding.orElse(null), AnimationTickHolder.getPartialTicks(), poseStack, buffer, light, overlay);
+			poseStack.popPose();
+		}
 
 		HandheldNozzleHoseRenderer.renderFirstPersonLocalHose(stack, transformType, poseStack, buffer, light);
 		poseStack.popPose();

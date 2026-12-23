@@ -16,10 +16,6 @@ selection and placement use right-click; physical hose selection and placement
 use sneak-right-click. Changing slots, swapping hands or dropping the bracket
 cancels that bracket's selection.
 
-## Development
-
-Development is carried out with a combination of manually written code and AI-assisted programming. AI-assisted changes are reviewed, adjusted, and integrated by the maintainer as part of the normal development process.
-
 ## License
 
 This project uses a split license:

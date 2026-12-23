@@ -5,10 +5,12 @@ import java.util.UUID;
 import com.mikoalopex.createfirefightingadd.CreateFireFightingAdd;
 import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.AbstractSprayDeviceBlockEntity;
 import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.NozzleSprayRuleSet;
+import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.VariableNozzleControls;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -20,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -54,8 +57,7 @@ public class FireHydrantCabinetBlockEntity extends BlockEntity implements MenuPr
 		public boolean isItemValid(int slot, ItemStack stack) {
 			return switch (slot) {
 				case SLOT_HOSE -> stack.is(CreateFireFightingAdd.FIRE_HOSE_ITEM.get());
-				case SLOT_NOZZLE -> stack.is(CreateFireFightingAdd.CONE_NOZZLE_ITEM.get())
-					|| stack.is(CreateFireFightingAdd.FLAT_NOZZLE_ITEM.get());
+				case SLOT_NOZZLE -> HandheldNozzleType.fromNozzleStack(stack).hasNozzle();
 				case SLOT_BUCKET -> stack.is(Items.BUCKET)
 					|| stack.is(CreateFireFightingAdd.FIRE_EXTINGUISHER_ITEM.get());
 				default -> false;
@@ -69,6 +71,7 @@ public class FireHydrantCabinetBlockEntity extends BlockEntity implements MenuPr
 
 		@Override
 		protected void onContentsChanged(int slot) {
+			if (slot == SLOT_NOZZLE) resetControls();
 			disconnectIfConnectionSlotChanged(slot);
 			markUpdated();
 		}
@@ -122,6 +125,8 @@ public class FireHydrantCabinetBlockEntity extends BlockEntity implements MenuPr
 		}
 	};
 	private int openCount;
+	private VariableNozzleControls controls;
+	private long lastSprayTick = -2;
 	private boolean syncedDoorOpen;
 	private boolean fluidSyncQueued;
 	private boolean suppressConnectionSlotDisconnect;
@@ -135,6 +140,8 @@ public class FireHydrantCabinetBlockEntity extends BlockEntity implements MenuPr
 	public static void tick(Level level, BlockPos pos, BlockState state, FireHydrantCabinetBlockEntity be) {
 		be.doorAnimation.chase(be.isDoorOpen() ? 1.0 : 0.0, 0.18, LerpedFloat.Chaser.EXP);
 		be.doorAnimation.tickChaser();
+		if (be.getNozzleType() == HandheldNozzleType.VARIABLE)
+			be.variableControls().tick(level.isClientSide && level.getGameTime() <= be.lastSprayTick + 1);
 		if (!level.isClientSide) {
 			be.fillBucketFromTank();
 			be.flushQueuedFluidSync();
@@ -160,6 +167,49 @@ public class FireHydrantCabinetBlockEntity extends BlockEntity implements MenuPr
 
 	public FluidStack getFluid() {
 		return tank.getFluid();
+	}
+
+	public void markNozzleFlow() {
+		lastSprayTick = level.getGameTime();
+	}
+
+	private void resetControls() {
+		if (controls != null) controls.disconnect();
+		controls = null;
+		lastSprayTick = -2;
+	}
+
+	@Override
+	public void setRemoved() {
+		resetControls();
+		super.setRemoved();
+	}
+
+	@Override
+	public void onChunkUnloaded() {
+		resetControls();
+		super.onChunkUnloaded();
+	}
+
+	private void saveControls() {
+		ItemStack nozzle = inventory.getStackInSlot(SLOT_NOZZLE);
+		CompoundTag data = nozzle.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+		controls.write(data, level.registryAccess(), false);
+		nozzle.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+		markUpdated();
+	}
+
+	public VariableNozzleControls variableControls() {
+		if (getNozzleType() != HandheldNozzleType.VARIABLE) return null;
+		if (controls == null) {
+			controls = new VariableNozzleControls(this, this::saveControls);
+			controls.read(nozzleData(), level.registryAccess(), level.isClientSide);
+		}
+		return controls;
+	}
+
+	private CompoundTag nozzleData() {
+		return inventory.getStackInSlot(SLOT_NOZZLE).getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
 	}
 
 	public HandheldNozzleType getNozzleType() {
@@ -273,8 +323,7 @@ public class FireHydrantCabinetBlockEntity extends BlockEntity implements MenuPr
 			return -1;
 		if (stack.is(CreateFireFightingAdd.FIRE_HOSE_ITEM.get()))
 			return SLOT_HOSE;
-		if (stack.is(CreateFireFightingAdd.CONE_NOZZLE_ITEM.get())
-			|| stack.is(CreateFireFightingAdd.FLAT_NOZZLE_ITEM.get()))
+		if (HandheldNozzleType.fromNozzleStack(stack).hasNozzle())
 			return SLOT_NOZZLE;
 		if (stack.is(Items.BUCKET) || stack.is(CreateFireFightingAdd.FIRE_EXTINGUISHER_ITEM.get()))
 			return SLOT_BUCKET;
@@ -393,6 +442,11 @@ public class FireHydrantCabinetBlockEntity extends BlockEntity implements MenuPr
 		super.loadAdditional(tag, registries);
 		if (tag.contains(INVENTORY_TAG))
 			inventory.deserializeNBT(registries, tag.getCompound(INVENTORY_TAG));
+		if (controls != null) {
+			if (level != null && level.isClientSide && getNozzleType() == HandheldNozzleType.VARIABLE)
+				controls.read(nozzleData(), registries, true);
+			else resetControls();
+		}
 		if (tag.contains(FLUID_TAG))
 			tank.readFromNBT(registries, tag.getCompound(FLUID_TAG));
 		customSprayRules = tag.contains(NozzleSprayRuleSet.TAG)

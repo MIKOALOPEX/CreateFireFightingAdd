@@ -137,6 +137,15 @@ public final class HandheldNozzleSprayHandler {
 			event.setCanceled(true);
 	}
 
+	public static FireHydrantCabinetBlockEntity variableCabinet(ServerPlayer player) {
+		var binding = HandheldNozzleControllerItem.readBinding(activeController(player)).orElse(null);
+		if (binding == null || binding.nozzleType() != HandheldNozzleType.VARIABLE
+			|| !player.level().hasChunkAt(binding.pos()) || shouldClearCarriedBinding(player, binding)) return null;
+		if (player.level().getBlockEntity(binding.pos()) instanceof FireHydrantCabinetBlockEntity cabinet
+			&& cabinet.hasHose() && cabinet.getNozzleType() == HandheldNozzleType.VARIABLE) return cabinet;
+		return null;
+	}
+
 	private static ItemStack activeController(Player player) {
 		ItemStack main = player.getItemInHand(InteractionHand.MAIN_HAND);
 		if (main.getItem() instanceof HandheldNozzleControllerItem && HandheldNozzleControllerItem.isBound(main))

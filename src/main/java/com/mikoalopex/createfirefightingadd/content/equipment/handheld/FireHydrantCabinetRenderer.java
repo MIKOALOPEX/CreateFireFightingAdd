@@ -2,6 +2,7 @@ package com.mikoalopex.createfirefightingadd.content.equipment.handheld;
 
 import com.mikoalopex.createfirefightingadd.CreateFireFightingAdd;
 import com.mikoalopex.createfirefightingadd.PartialModels;
+import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.VariableNozzleRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -39,6 +40,14 @@ public class FireHydrantCabinetRenderer implements BlockEntityRenderer<FireHydra
 		if (be.hasHose())
 			renderPartial(PartialModels.FIRE_HYDRANT_CABINET_HOSE, state, poseStack, buffer, packedLight, packedOverlay);
 		switch (be.getNozzleType()) {
+			case VARIABLE -> {
+				poseStack.pushPose();
+				poseStack.translate(12.5 / 16, 5.0 / 16, 13.0 / 16);
+				poseStack.scale(.4f, .5f, .4f);
+				poseStack.translate(-.5, 0, -.5);
+				VariableNozzleRenderer.renderAssembly(be.variableControls(), partialTick, poseStack, buffer, packedLight, packedOverlay);
+				poseStack.popPose();
+			}
 			case CONE -> renderPartial(PartialModels.FIRE_HYDRANT_CABINET_CONE, state, poseStack, buffer, packedLight, packedOverlay);
 			case FLAT -> renderPartial(PartialModels.FIRE_HYDRANT_CABINET_FLAT, state, poseStack, buffer, packedLight, packedOverlay);
 			default -> {

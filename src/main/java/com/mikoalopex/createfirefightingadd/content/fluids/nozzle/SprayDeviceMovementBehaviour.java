@@ -216,6 +216,15 @@ public class SprayDeviceMovementBehaviour implements MovementBehaviour {
 
 	private static SprayProfile profile(MovementContext context) {
 		BlockState state = context.state;
+		if (state.getBlock() instanceof VariableNozzleBlock) {
+			Direction facing = state.getValue(ConeNozzleBlock.FACING);
+			int[] settings = VariableNozzleControls.readSettings(context.blockEntityData);
+			Vec3 width = rotatedDirection(context, FanSprayShape.nozzleWidth(facing));
+			SprayShape shape = VariableNozzleBlockEntity.shape(settings, width);
+			return new SprayProfile(Vec3.atLowerCornerOf(facing.getNormal()), shape.getRange(), NOZZLE_CONSUMPTION,
+				NOZZLE_MOVEMENT_SCAN_INTERVAL, shape, shape, ParticleMode.FLAT,
+				VariableNozzleBlockEntity.speed(settings), Config.coneNozzleGravity, Config.coneNozzleFriction, 3);
+		}
 		if (state.getBlock() instanceof ConeNozzleBlock) {
 			Direction facing = state.getValue(ConeNozzleBlock.FACING);
 			int range = Config.coneNozzleMaxDistance;
@@ -371,7 +380,7 @@ public class SprayDeviceMovementBehaviour implements MovementBehaviour {
 			computeCenterline(origin, direction, profile);
 		if (centerline.size() < 2)
 			return;
-		AABB scanArea = centerlineAabb(centerline).inflate(4.0);
+		AABB scanArea = centerlineAabb(centerline).inflate(FanSprayShape.scanMargin(profile.projectileShape()));
 		BlockPos sourcePos = BlockPos.containing(origin);
 		FanProcessingType fanProcessingType = customRule == null
 			? fanProcessingType(behavior, ignited)
@@ -478,7 +487,7 @@ public class SprayDeviceMovementBehaviour implements MovementBehaviour {
 				rebuildProjectedCenterline(worldCenterline, projection.positions());
 			if (localCenterline.size() < 2)
 				continue;
-			AABB scanArea = centerlineAabb(localCenterline).inflate(4.0);
+			AABB scanArea = centerlineAabb(localCenterline).inflate(FanSprayShape.scanMargin(profile.projectileShape()));
 			processDepots(projection.level(), localCenterline, scanArea,
 				localCenterline.get(0).position(), profile, projection.id(), type);
 		}
@@ -506,7 +515,7 @@ public class SprayDeviceMovementBehaviour implements MovementBehaviour {
 				projectCenterlineToContraption(contraptionEntity, worldCenterline);
 			if (localCenterline.size() < 2)
 				continue;
-			AABB localScanArea = centerlineAabb(localCenterline).inflate(4.0);
+			AABB localScanArea = centerlineAabb(localCenterline).inflate(FanSprayShape.scanMargin(profile.projectileShape()));
 
 			Vec3 localZero = contraptionEntity.toLocalVector(Vec3.ZERO, 1.0f);
 			SprayShape crossSection = FanSprayShape.transformWidth(profile.projectileShape(),

@@ -16,12 +16,18 @@ public class FanSprayShape implements SprayShape {
 	private final double halfAngleHRad;
 	private final double halfAngleVRad;
 	private final Vec3 widthAxis;
+	private final double reach;
 
 	public FanSprayShape(int range, double halfAngleHDeg, double halfAngleVDeg) {
 		this(range, halfAngleHDeg, halfAngleVDeg, null);
 	}
 
 	public FanSprayShape(int range, double halfAngleHDeg, double halfAngleVDeg, Vec3 widthAxis) {
+		this(range, halfAngleHDeg, halfAngleVDeg, widthAxis, Double.POSITIVE_INFINITY);
+	}
+
+	FanSprayShape(int range, double halfAngleHDeg, double halfAngleVDeg, Vec3 widthAxis, double reach) {
+		this.reach = reach;
 		this.range = range;
 		this.halfAngleHRad = Math.toRadians(halfAngleHDeg);
 		this.halfAngleVRad = Math.toRadians(halfAngleVDeg);
@@ -99,6 +105,8 @@ public class FanSprayShape implements SprayShape {
 	public boolean containsPoint(Vec3 point, Vec3 streamPos, Vec3 streamDir, double axialDist) {
 		Vec3 offset = point.subtract(streamPos);
 		double along = offset.dot(streamDir);
+		if (Double.isFinite(reach) && (along > 1.0 || offset.lengthSqr() + axialDist * (axialDist + 2 * along) > reach * reach))
+			return false;
 		if (along < -1.0)
 			return false;
 		Vec3[] axes = fanAxes(streamDir, widthAxis);
@@ -162,10 +170,16 @@ public class FanSprayShape implements SprayShape {
 		return new Vec3[] { width, forward.cross(width).normalize() };
 	}
 
+	static double scanMargin(SprayShape shape) {
+		if (shape instanceof FanSprayShape fan && Double.isFinite(fan.reach))
+			return Math.max(4, fan.reach * Math.sin(Math.max(fan.halfAngleHRad, fan.halfAngleVRad)) + 1);
+		return 4;
+	}
+
 	static SprayShape transformWidth(SprayShape shape, UnaryOperator<Vec3> transform) {
 		if (!(shape instanceof FanSprayShape fan) || fan.widthAxis == null)
 			return shape;
 		return new FanSprayShape(fan.range, Math.toDegrees(fan.halfAngleHRad),
-			Math.toDegrees(fan.halfAngleVRad), transform.apply(fan.widthAxis));
+			Math.toDegrees(fan.halfAngleVRad), transform.apply(fan.widthAxis), fan.reach);
 	}
 }

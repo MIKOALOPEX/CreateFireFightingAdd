@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "createfirefightingadd:block/variable_nozzle/base", "x": 180 },
+    "facing=up": { "model": "createfirefightingadd:block/variable_nozzle/base" },
+    "facing=north": { "model": "createfirefightingadd:block/variable_nozzle/base", "x": 90 },
+    "facing=south": { "model": "createfirefightingadd:block/variable_nozzle/base", "x": 90, "y": 180 },
+    "facing=west": { "model": "createfirefightingadd:block/variable_nozzle/base", "x": 90, "y": 270 },
+    "facing=east": { "model": "createfirefightingadd:block/variable_nozzle/base", "x": 90, "y": 90 }
+  }
+}

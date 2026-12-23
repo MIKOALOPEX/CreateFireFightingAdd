@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BPB",
+    "TMT",
+    " N "
+  ],
+  "key": {
+    "B": { "item": "create:brass_sheet" },
+    "P": { "item": "create:fluid_pipe" },
+    "T": { "item": "create:transmitter" },
+    "M": { "item": "create:precision_mechanism" },
+    "N": { "item": "createfirefightingadd:cone_nozzle" }
+  },
+  "result": {
+    "id": "createfirefightingadd:variable_nozzle",
+    "count": 1
+  }
+}

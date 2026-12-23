@@ -327,5 +327,18 @@
   "createfirefightingadd.hose_wrench.mode.size": "Thickness",
   "createfirefightingadd.hose_wrench.mode.reposition": "Reposition",
   "createfirefightingadd.hose_wrench.reposition.cancel": "Hold Shift + %s to cancel",
-  "createfirefightingadd.hose_wrench.hint": "Hold ALT and scroll to switch"
+  "createfirefightingadd.hose_wrench.hint": "Hold ALT and scroll to switch",
+  "block.createfirefightingadd.variable_nozzle": "Variable Fire Nozzle",
+  "key.categories.createfirefightingadd": "Create: Firefighting Additions",
+  "key.createfirefightingadd.variable_nozzle": "Configure Handheld Variable Nozzle",
+  "createfirefightingadd.variable_nozzle.v": "Vertical (V)",
+  "createfirefightingadd.variable_nozzle.h": "Horizontal (H)",
+  "createfirefightingadd.variable_nozzle.extension": "Extension",
+  "createfirefightingadd.variable_nozzle.increase": "Increase %s",
+  "createfirefightingadd.variable_nozzle.decrease": "Decrease %s",
+  "createfirefightingadd.variable_nozzle.value": "%s value",
+  "createfirefightingadd.variable_nozzle.step": "Step",
+  "createfirefightingadd.variable_nozzle.step_field": "%s step size",
+  "createfirefightingadd.variable_nozzle.hint": "Click with an item to set the frequency.",
+  "createfirefightingadd.variable_nozzle.clear": "Click with an empty cursor to clear."
 }

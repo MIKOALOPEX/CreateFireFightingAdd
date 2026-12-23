@@ -85,7 +85,7 @@ public final class HandheldNozzleClientSprayVisuals {
 				customRule = customRules.findForSpray(fluid).orElse(null);
 		}
 
-		HandheldNozzleType nozzleType = binding.nozzleType();
+		HandheldNozzleType nozzleType = cabinet.getNozzleType();
 		state.behavior = behavior;
 		state.fuelPath = SprayProjectileVisuals.fuelPath(fluid);
 		state.potionColor = customRule != null ? customRule.particles().primaryVector()
@@ -98,17 +98,21 @@ public final class HandheldNozzleClientSprayVisuals {
 		if (spraying) {
 			Vec3 direction = player.getLookAngle().normalize();
 			Vec3 origin = player.getEyePosition().add(direction.scale(0.75)).add(0.0, -0.18, 0.0);
-			SprayShape shape = projectileShape(nozzleType);
+			SprayShape shape = HandheldNozzleSprayEffects.shapeFor(cabinet, player);
+			boolean variable = nozzleType == HandheldNozzleType.VARIABLE;
+			if (variable) cabinet.markNozzleFlow();
+			double speed = variable ? VariableNozzleBlockEntity.speed(cabinet.variableControls().settings) : projectileSpeed(nozzleType);
+			int lifetime = variable ? 20 : projectileLifetime(nozzleType);
 			boolean ignited = behavior == AbstractSprayDeviceBlockEntity.FluidBehavior.FLAMMABLE
 				|| behavior == AbstractSprayDeviceBlockEntity.FluidBehavior.LAVA
 				|| customRule != null && (customRule.igniting() || customRule.flammable());
 			SprayProjectileVisuals.spawnProjectiles(state.projectiles, origin, direction, shape,
-				Config.serverProjectilesPerTick, projectileLifetime(nozzleType), projectileSpeed(nozzleType),
+				Config.serverProjectilesPerTick, lifetime, speed,
 				behavior, ignited, new Vec3(0.0, -projectileGravity(nozzleType), 0.0),
 				projectileFriction(nozzleType), RANDOM);
 			SprayDebugRenderer.submitDynamicSpray(DEBUG_KEY_PREFIX ^ player.getId(), origin, direction,
-				nozzleType != HandheldNozzleType.FLAT, maxRange(nozzleType), projectileSpeed(nozzleType),
-				projectileGravity(nozzleType), projectileFriction(nozzleType), projectileLifetime(nozzleType),
+				nozzleType != HandheldNozzleType.FLAT, shape.getRange(), speed,
+				projectileGravity(nozzleType), projectileFriction(nozzleType), lifetime,
 				player.level().getGameTime() + 2);
 		}
 
@@ -132,13 +136,6 @@ public final class HandheldNozzleClientSprayVisuals {
 
 	public static void clearAll() {
 		STATES.clear();
-	}
-
-	private static SprayShape projectileShape(HandheldNozzleType type) {
-		return switch (type) {
-			case FLAT -> new FanSprayShape(Config.flatNozzleMaxDistance, 60.0, 4.0);
-			default -> new ConeSprayShape(Config.coneNozzleMaxDistance, 10.0);
-		};
 	}
 
 	private static double projectileSpeed(HandheldNozzleType type) {

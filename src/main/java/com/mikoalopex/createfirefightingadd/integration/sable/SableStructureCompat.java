@@ -21,6 +21,7 @@ import com.mikoalopex.createfirefightingadd.content.blocks.fire_hose.HoseBracket
 import com.mikoalopex.createfirefightingadd.content.blocks.fire_hose.HoseBracketBlockEntity;
 import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.BucketControllerBlockEntity;
 import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.ConeNozzleBlockEntity;
+import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.VariableNozzleBlockEntity;
 import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.FlatNozzleBlockEntity;
 import com.mikoalopex.createfirefightingadd.content.fluids.water_intake.WaterIntakeBlockEntity;
 
@@ -122,6 +123,15 @@ public final class SableStructureCompat {
                 return block;
         }
         return new ExtensionLadderBlock(properties);
+    }
+
+    public static VariableNozzleBlockEntity createVariableNozzleBlockEntity(BlockPos pos, BlockState state) {
+        VariableNozzleBlockEntity blockEntity = instantiateSableBlockEntity(
+            "com.mikoalopex.createfirefightingadd.integration.sable.SableVariableNozzleBlockEntity",
+            VariableNozzleBlockEntity.class,
+            pos,
+            state);
+        return blockEntity != null ? blockEntity : new VariableNozzleBlockEntity(pos, state);
     }
 
     public static ConeNozzleBlockEntity createConeNozzleBlockEntity(BlockPos pos, BlockState state) {

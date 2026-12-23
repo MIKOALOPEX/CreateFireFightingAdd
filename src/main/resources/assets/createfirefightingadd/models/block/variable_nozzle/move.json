@@ -1,0 +1,88 @@
+{
+  "render_type": "minecraft:cutout",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "0": "createfirefightingadd:block/variable_nozzle",
+    "particle": "createfirefightingadd:block/variable_nozzle"
+  },
+  "elements": [
+    {
+      "name": "move",
+      "from": [
+        7,
+        12,
+        7
+      ],
+      "to": [
+        9,
+        14.2,
+        9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          5.5,
+          10,
+          5.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            2.5,
+            3,
+            3
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            2.5,
+            3,
+            3
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            2.5,
+            3,
+            3
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            2.5,
+            2.5,
+            3,
+            3
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.75,
+            4,
+            2.75,
+            3
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.75,
+            3,
+            2.75,
+            4
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

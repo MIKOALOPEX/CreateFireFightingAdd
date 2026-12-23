@@ -146,8 +146,12 @@ public class HydraulicRamBlockEntity extends SmartBlockEntity {
 		if (!hadPassiveInput)
 			pullFromAdjacentContainer();
 		lastInputRate = inputThisTick;
-		if (lastInputRate >= MIN_INPUT_RATE && bufferTank.getFluidAmount() >= getThreshold())
-			beginStroke(lastInputRate);
+		if (bufferTank.getFluidAmount() >= getThreshold()) {
+			if (lastInputRate >= MIN_INPUT_RATE)
+				beginStroke(lastInputRate);
+			else if (bufferTank.getSpace() == 0)
+				beginStroke(MIN_INPUT_RATE);
+		}
 		if (passiveInputMemoryTicks > 0)
 			passiveInputMemoryTicks--;
 		inputThisTick = 0;
@@ -219,10 +223,11 @@ public class HydraulicRamBlockEntity extends SmartBlockEntity {
 			return;
 
 		int rate = getContainerInputRate(source);
-		if (rate < MIN_INPUT_RATE || bufferTank.getSpace() <= 0)
+		int remainingSpace = bufferTank.getSpace();
+		if (rate < MIN_INPUT_RATE || remainingSpace <= 0)
 			return;
 
-		int toDrain = Math.min(rate, bufferTank.getSpace());
+		int toDrain = Math.min(rate, remainingSpace);
 		FluidStack simulated = source.drain(toDrain, FluidAction.SIMULATE);
 		if (simulated.isEmpty())
 			return;
@@ -235,7 +240,7 @@ public class HydraulicRamBlockEntity extends SmartBlockEntity {
 			return;
 		int filled = bufferTank.fill(drained, FluidAction.EXECUTE);
 		if (filled > 0)
-			recordInput(filled, false);
+			recordInput(filled == remainingSpace ? rate : filled, false);
 	}
 
 	private int getContainerInputRate(IFluidHandler handler) {

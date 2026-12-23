@@ -7,6 +7,7 @@ import java.util.UUID;
 import com.mikoalopex.createfirefightingadd.CreateFireFightingAdd;
 import com.mikoalopex.createfirefightingadd.ClientConfig;
 import com.mikoalopex.createfirefightingadd.PartialModels;
+import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.VariableNozzleRenderer;
 import com.mikoalopex.createfirefightingadd.integration.sable.SableStructureClientCompat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -163,7 +164,7 @@ public final class HandheldNozzleHoseRenderer {
 			boolean localPlayer = player == mc.player;
 			boolean firstPersonStowed = controller.stowed() && localPlayer && mc.options.getCameraType().isFirstPerson();
 			if (controller.stowed() && !firstPersonStowed)
-				renderStowedController(event, mc, player, controller.nozzleType(), partialTicks);
+				renderStowedController(event, mc, player, controller, partialTicks);
 
 			HandheldNozzleControllerItem.Binding binding = controller.binding();
 			if (binding == null)
@@ -465,7 +466,8 @@ public final class HandheldNozzleHoseRenderer {
 	}
 
 	private static void renderStowedController(RenderLevelStageEvent event, Minecraft mc, Player player,
-			HandheldNozzleType nozzleType, float partialTick) {
+			ActiveController controller, float partialTick) {
+		HandheldNozzleType nozzleType = controller.nozzleType();
 		StowedFrame frame = stowedFrame(player, partialTick, nozzleType.hasNozzle());
 		PoseStack poseStack = event.getPoseStack();
 		Vec3 cameraPos = event.getCamera().getPosition();
@@ -486,6 +488,8 @@ public final class HandheldNozzleHoseRenderer {
 			renderPartial(PartialModels.HANDHELD_NOZZLE_CONE, poseStack, buffers, light);
 		else if (nozzleType == HandheldNozzleType.FLAT)
 			renderPartial(PartialModels.HANDHELD_NOZZLE_FLAT, poseStack, buffers, light);
+		else if (nozzleType == HandheldNozzleType.VARIABLE)
+			VariableNozzleRenderer.renderHeld(controller.binding(), partialTick, poseStack, buffers, light, OverlayTexture.NO_OVERLAY);
 		poseStack.popPose();
 		buffers.endBatch(RenderType.cutoutMipped());
 	}

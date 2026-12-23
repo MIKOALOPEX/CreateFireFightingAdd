@@ -6,6 +6,8 @@ import java.util.Map;
 import com.mikoalopex.createfirefightingadd.CreateFireFightingAdd;
 import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.HandheldNozzleClientSprayVisuals;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -14,10 +16,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 public final class HandheldNozzleClientHandler {
+	public static final KeyMapping CONFIGURE = new KeyMapping("key.createfirefightingadd.variable_nozzle",
+		KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_TAB, "key.categories.createfirefightingadd");
 	private static final int REMOTE_SPRAYING_TTL = 40;
 	private static final int USE_SWING_SUPPRESS_TICKS = 8;
 	private static final Map<Integer, Long> REMOTE_SPRAYING = new HashMap<>();
@@ -37,6 +42,8 @@ public final class HandheldNozzleClientHandler {
 	public static void clientTick() {
 		Minecraft mc = Minecraft.getInstance();
 		cleanupRemoteSpraying(mc);
+		boolean configure = false;
+		while (CONFIGURE.consumeClick()) configure = true;
 		previousSprayProgress = sprayProgress;
 		if (mc.level == null || mc.player == null) {
 			attackHeld = false;
@@ -58,6 +65,15 @@ public final class HandheldNozzleClientHandler {
 
 		ItemStack stack = activeController(mc.player.getMainHandItem(), mc.player.getOffhandItem());
 		boolean holdingController = !stack.isEmpty();
+		if (configure && holdingController && HandheldNozzleControllerItem.readBinding(stack)
+			.filter(binding -> binding.nozzleType() == HandheldNozzleType.VARIABLE).isPresent()) {
+			if (CONFIGURE.getKey().equals(mc.options.keyPlayerList.getKey()))
+				mc.options.keyPlayerList.setDown(false);
+			attackHeld = false;
+			waitForFreshAttack = true;
+			setSpraying(false);
+			PacketDistributor.sendToServer(new OpenVariableNozzlePacket());
+		}
 		String bindingKey = bindingKey(stack);
 		if (!bindingKey.equals(lastBindingKey)) {
 			lastBindingKey = bindingKey;
@@ -214,8 +230,12 @@ public final class HandheldNozzleClientHandler {
 	}
 
 	private static ItemStack activeController(ItemStack main, ItemStack offhand) {
-		if (main.is(CreateFireFightingAdd.HANDHELD_NOZZLE_CONTROLLER_ITEM.get()))
+		if (main.is(CreateFireFightingAdd.HANDHELD_NOZZLE_CONTROLLER_ITEM.get())) {
+			if (!HandheldNozzleControllerItem.isBound(main)
+				&& offhand.is(CreateFireFightingAdd.HANDHELD_NOZZLE_CONTROLLER_ITEM.get())
+				&& HandheldNozzleControllerItem.isBound(offhand)) return offhand;
 			return main;
+		}
 		if (offhand.is(CreateFireFightingAdd.HANDHELD_NOZZLE_CONTROLLER_ITEM.get()))
 			return offhand;
 		return ItemStack.EMPTY;

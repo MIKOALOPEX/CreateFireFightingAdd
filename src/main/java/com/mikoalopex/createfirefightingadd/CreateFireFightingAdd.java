@@ -60,6 +60,11 @@ import com.mikoalopex.createfirefightingadd.content.equipment.handheld.HandheldN
 import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.AbstractSprayDeviceBlockEntity;
 import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.BucketControllerBlock;
 import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.BucketControllerBlockEntity;
+import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.VariableNozzleBlock;
+import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.VariableNozzleBlockEntity;
+import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.VariableNozzleMenu;
+import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.VariableNozzleScreen;
+import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.VariableNozzleRenderer;
 import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.ConeNozzleBlock;
 import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.ConeNozzleBlockEntity;
 import com.mikoalopex.createfirefightingadd.content.fluids.nozzle.ConeNozzleRenderer;
@@ -246,6 +251,15 @@ public class CreateFireFightingAdd {
 		() -> new HighPressurePumpBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0f).noOcclusion()));
 
 	public static final DeferredItem<BlockItem> HIGH_PRESSURE_PUMP_ITEM = ITEMS.registerSimpleBlockItem("high_pressure_pump", HIGH_PRESSURE_PUMP);
+
+	public static final DeferredBlock<VariableNozzleBlock> VARIABLE_NOZZLE = BLOCKS.register("variable_nozzle",
+		() -> new VariableNozzleBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f).noOcclusion()));
+	public static final DeferredItem<BlockItem> VARIABLE_NOZZLE_ITEM = ITEMS.registerSimpleBlockItem("variable_nozzle", VARIABLE_NOZZLE);
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VariableNozzleBlockEntity>> VARIABLE_NOZZLE_BE =
+		BLOCK_ENTITY_TYPES.register("variable_nozzle", () -> BlockEntityType.Builder.of(
+			SableStructureCompat::createVariableNozzleBlockEntity, VARIABLE_NOZZLE.get()).build(null));
+	public static final DeferredHolder<MenuType<?>, MenuType<VariableNozzleMenu>> VARIABLE_NOZZLE_MENU =
+		MENU_TYPES.register("variable_nozzle", () -> IMenuTypeExtension.create(VariableNozzleMenu::new));
 
 	public static final DeferredBlock<ConeNozzleBlock> CONE_NOZZLE = BLOCKS.register("cone_nozzle",
 		() -> new ConeNozzleBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f).noOcclusion()));
@@ -546,6 +560,7 @@ public class CreateFireFightingAdd {
 			.displayItems((parameters, output) -> {
 				output.accept(HIGH_PRESSURE_PUMP_ITEM.get());
 				output.accept(CONE_NOZZLE_ITEM.get());
+				output.accept(VARIABLE_NOZZLE_ITEM.get());
 				output.accept(FLAT_NOZZLE_ITEM.get());
 				output.accept(BUCKET_CONTROLLER_ITEM.get());
 				output.accept(WATER_INTAKE_ITEM.get());
@@ -615,6 +630,7 @@ public class CreateFireFightingAdd {
 
 	private static void registerCreateContraptionCompat() {
 		MovementBehaviour.REGISTRY.register(CONE_NOZZLE.get(), SprayDeviceMovementBehaviour.INSTANCE);
+		MovementBehaviour.REGISTRY.register(VARIABLE_NOZZLE.get(), SprayDeviceMovementBehaviour.INSTANCE);
 		MovementBehaviour.REGISTRY.register(FLAT_NOZZLE.get(), SprayDeviceMovementBehaviour.INSTANCE);
 		MovementBehaviour.REGISTRY.register(BUCKET_CONTROLLER.get(), SprayDeviceMovementBehaviour.INSTANCE);
 		MovementBehaviour.REGISTRY.register(FIRE_HOSE.get(), FireHoseMovementBehaviour.INSTANCE);
@@ -623,6 +639,7 @@ public class CreateFireFightingAdd {
 		MovementBehaviour.REGISTRY.register(FIRE_HYDRANT_CABINET.get(), FireHydrantCabinetMovementBehaviour.INSTANCE);
 
 		MountedFluidStorageType.REGISTRY.register(CONE_NOZZLE.get(), SPRAY_DEVICE_MOUNTED_FLUID_STORAGE.get());
+		MountedFluidStorageType.REGISTRY.register(VARIABLE_NOZZLE.get(), SPRAY_DEVICE_MOUNTED_FLUID_STORAGE.get());
 		MountedFluidStorageType.REGISTRY.register(FLAT_NOZZLE.get(), SPRAY_DEVICE_MOUNTED_FLUID_STORAGE.get());
 		MountedFluidStorageType.REGISTRY.register(BUCKET_CONTROLLER.get(), SPRAY_DEVICE_MOUNTED_FLUID_STORAGE.get());
 		MountedFluidStorageType.REGISTRY.register(FIRE_HOSE.get(), FIRE_HOSE_MOUNTED_FLUID_STORAGE.get());
@@ -653,6 +670,8 @@ public class CreateFireFightingAdd {
 	}
 
 	private void registerCapabilities(RegisterCapabilitiesEvent event) {
+		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, VARIABLE_NOZZLE_BE.get(),
+			(be, side) -> be.getFluidHandler(side));
 		event.registerBlockEntity(FlowMeterApi.READING,
 			FLOW_METER_BE.get(), (meter, context) -> meter);
 		if (ModList.get().isLoaded("computercraft"))
@@ -798,6 +817,11 @@ public class CreateFireFightingAdd {
 	@EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
 	public static class ClientModEvents {
 		@SubscribeEvent
+		public static void registerKeys(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) {
+			event.register(HandheldNozzleClientHandler.CONFIGURE);
+		}
+
+		@SubscribeEvent
 		public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
 			event.registerSpriteSet(SPRAY_PARTICLE.get(), SprayParticle.Provider::new);
 		}
@@ -805,6 +829,7 @@ public class CreateFireFightingAdd {
 		@SubscribeEvent
 		public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
 			PartialModels.registerAdditional(event);
+			VariableNozzleRenderer.registerModels(event);
 		}
 
 		@SubscribeEvent
@@ -836,6 +861,7 @@ public class CreateFireFightingAdd {
 
 			ItemBlockRenderTypes.setRenderLayer(BUCKET_CONTROLLER.get(), RenderType.cutout());
 			ItemBlockRenderTypes.setRenderLayer(CONE_NOZZLE.get(), RenderType.cutout());
+			ItemBlockRenderTypes.setRenderLayer(VARIABLE_NOZZLE.get(), RenderType.cutout());
 			ItemBlockRenderTypes.setRenderLayer(FLOW_METER.get(), RenderType.cutout());
 			ItemBlockRenderTypes.setRenderLayer(FLUID_FLOW_METER.get(), RenderType.cutout());
 			ItemBlockRenderTypes.setRenderLayer(FIRE_HOSE.get(), RenderType.cutout());
@@ -878,6 +904,7 @@ public class CreateFireFightingAdd {
 
 		@SubscribeEvent
 		public static void registerMenuScreens(RegisterMenuScreensEvent event) {
+			event.register(VARIABLE_NOZZLE_MENU.get(), VariableNozzleScreen::new);
 			event.register(FIRE_HYDRANT_CABINET_MENU.get(), FireHydrantCabinetScreen::new);
 			event.register(MULTIFUNCTION_CONFIGURATOR_MENU.get(), MultifunctionConfiguratorScreen::new);
 			event.register(FIREFIGHTER_HANDBOOK_MENU.get(), FirefighterHandbookScreen::new);
@@ -887,6 +914,7 @@ public class CreateFireFightingAdd {
 		public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
 			event.registerEntityRenderer(HANDHELD_NOZZLE_CONTROLLER_ENTITY.get(), HandheldNozzleControllerEntityRenderer::new);
 			event.registerBlockEntityRenderer(CONE_NOZZLE_BE.get(), ctx -> new ConeNozzleRenderer());
+			event.registerBlockEntityRenderer(VARIABLE_NOZZLE_BE.get(), ctx -> new VariableNozzleRenderer());
 			event.registerBlockEntityRenderer(FLAT_NOZZLE_BE.get(), ctx -> new FlatNozzleRenderer());
 			event.registerBlockEntityRenderer(WATER_INTAKE_BE.get(), ctx -> new ShaftRenderer<>(ctx));
 			event.registerBlockEntityRenderer(HYDRAULIC_RAM_BE.get(), HydraulicRamRenderer::new);
